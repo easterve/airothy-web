@@ -61,10 +61,17 @@ const langCodes = Object.keys(languages) as Lang[];
       {t('heroBadge') && <span class="badge">{t('heroBadge')}</span>}
       <h1 set:html={t('heroTitle')} />
       <p>{t('heroSubtitle')}</p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href={downloadHref}>{t('heroCtaPrimary')}</a>
-        {iosHref && <a class="btn btn-secondary" href={iosHref}>{t('heroCtaSecondary')}</a>}
+      <div
+        class="cta-row"
+        data-cta-row
+        data-send-label={t('heroSendMacLink')}
+        data-copied-label={t('heroLinkCopied')}
+        data-share-title={t('metaTitle')}
+      >
+        <a class="btn btn-primary" data-cta-mac href={downloadHref}>{t('heroCtaPrimary')}</a>
+        {iosHref && <a class="btn btn-secondary" data-cta-ios href={iosHref}>{t('heroCtaSecondary')}</a>}
       </div>
+      <div class="hero-meta">{t('heroPricing')}</div>
       <div class="hero-meta">{t('heroMeta')}</div>
 
       <!-- 80-second feature tour (no audio). preload="none": nothing downloads
@@ -196,6 +203,51 @@ const langCodes = Object.keys(languages) as Lang[];
 </footer>
 
 <script>
+  // Swap hero CTAs on iPhone and iPad so mobile visitors open the App Store or
+  // share the Mac link instead of downloading a .dmg onto iOS.
+  const ctaRow = document.querySelector<HTMLElement>('[data-cta-row]');
+  if (ctaRow) {
+    const isIOS =
+      /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const macLink = ctaRow.querySelector<HTMLAnchorElement>('[data-cta-mac]');
+    const iosLink = ctaRow.querySelector<HTMLAnchorElement>('[data-cta-ios]');
+    if (isIOS && macLink && iosLink) {
+      iosLink.classList.remove('btn-secondary');
+      iosLink.classList.add('btn-primary');
+      macLink.classList.remove('btn-primary');
+      macLink.classList.add('btn-secondary');
+      ctaRow.insertBefore(iosLink, macLink);
+
+      const sendLabel = ctaRow.dataset.sendLabel || 'Send link to your Mac';
+      const copiedLabel = ctaRow.dataset.copiedLabel || 'Link copied';
+      const shareTitle = ctaRow.dataset.shareTitle || 'Airothy for Mac';
+      const shareUrl = window.location.href;
+      macLink.textContent = sendLabel;
+      macLink.href = '#send-mac-link';
+      macLink.addEventListener('click', async (event) => {
+        event.preventDefault();
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: shareTitle, url: shareUrl });
+            return;
+          } catch {
+            // Fall through to clipboard copy if share is dismissed or unavailable.
+          }
+        }
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          macLink.textContent = copiedLabel;
+          setTimeout(() => {
+            macLink.textContent = sendLabel;
+          }, 2000);
+        } catch {
+          window.prompt(sendLabel, shareUrl);
+        }
+      });
+    }
+  }
+
   // Poster + play button until the visitor asks for the video; native
   // controls take over once it is playing, and the button returns at the end.
   for (const box of document.querySelectorAll<HTMLElement>('[data-tour]')) {

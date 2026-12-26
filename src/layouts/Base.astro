@@ -36,12 +36,35 @@ const alternates = (Object.keys(ui) as Lang[]).map((l) => ({
     <link rel="alternate" hreflang="x-default" href={new URL('/', site).href} />
 
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Airothy" />
     <meta property="og:title" content={t('metaTitle')} />
     <meta property="og:description" content={t('metaDescription')} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={htmlLang[lang].replace('-', '_')} />
-    <meta property="og:image" content="https://airothy.com/airothy-icon.png" />
+    <meta property="og:image" content="https://airothy.com/airothy-tour-poster.jpg" />
+    <meta property="og:image:width" content="1920" />
+    <meta property="og:image:height" content="1080" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://airothy.com/airothy-tour-poster.jpg" />
+
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: 'Airothy',
+        operatingSystem: 'iOS, iPadOS, macOS',
+        applicationCategory: 'UtilitiesApplication',
+        url: canonical,
+        image: 'https://airothy.com/airothy-tour-poster.jpg',
+        description: t('metaDescription'),
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+        },
+      })}
+    />
 
     <title>{t('metaTitle')}</title>
 
