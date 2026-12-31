@@ -1,0 +1,298 @@
+---
+// Fallback web pages for Airothy App Store In-App Event Universal Links.
+// When Airothy is installed on iOS or iPadOS, iOS intercepts /event/* via
+// /.well-known/apple-app-site-association and launches the app directly.
+// Visitors without the app land here instead of hitting a 404.
+
+interface EventPage {
+  slug: string;
+  badge: string;
+  title: string;
+  summary: string;
+  highlights: string[];
+}
+
+export function getStaticPaths() {
+  const events: EventPage[] = [
+    {
+      slug: 'setup-controls',
+      badge: 'App Store Event',
+      title: 'Instant Mac Setup & Controls',
+      summary:
+        'Send the Mac setup link via AirDrop, adjust Mac brightness and volume from Control Center, and run actions with Siri over direct local Wi-Fi.',
+      highlights: [
+        'Share the Mac companion link straight from iPhone via AirDrop or Messages.',
+        'Trigger Mac brightness, volume, and Display Off from Control Center and Home Screen widgets.',
+        'Every session is cryptographically authenticated (HMAC-SHA256) on your local network with no cloud relay.',
+      ],
+    },
+    {
+      slug: 'mac-mini-ipad',
+      badge: 'App Store Event',
+      title: 'Mac mini & iPad Desk Week',
+      summary:
+        'Use the inline Mac Keyboard beside a live trackpad on iPad, or control and wake your Mac mini from across the room over private local Wi-Fi.',
+      highlights: [
+        'Type and point side by side with the inline Mac Keyboard and multi-touch trackpad on iPad.',
+        'Sleep and wake your Mac mini display from across the room with one tap.',
+        'Direct local Wi-Fi pairing with explicit 6-digit approval on your Mac and zero cloud servers.',
+      ],
+    },
+  ];
+
+  return events.map((event) => ({
+    params: { slug: event.slug },
+    props: { event },
+  }));
+}
+
+interface Props {
+  event: EventPage;
+}
+
+const { event } = Astro.props;
+const appStoreHref = 'https://apps.apple.com/app/id6762072002';
+const macDownloadHref =
+  'https://github.com/easterve/airothy-releases/releases/latest/download/Airothy-for-Mac.dmg';
+const brewCommand = 'brew install --cask easterve/tap/airothy';
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={event.summary} />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="theme-color" content="#0A1E3D" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/airothy-icon.png" />
+    <meta name="apple-itunes-app" content="app-id=6762072002" />
+    <link rel="canonical" href={`https://airothy.com/event/${event.slug}/`} />
+    <title>{event.title} — Airothy</title>
+
+    <style>
+      :root {
+        --bg-deep: #08182f;
+        --bg: #0a1e3d;
+        --bg-card: #122e57;
+        --border: rgba(255, 255, 255, 0.09);
+        --border-strong: rgba(255, 255, 255, 0.18);
+        --text: #f5f8ff;
+        --text-muted: rgba(245, 248, 255, 0.7);
+        --text-faint: rgba(245, 248, 255, 0.45);
+        --accent: #8ab9ff;
+        --accent-soft: rgba(138, 185, 255, 0.16);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: radial-gradient(circle at 50% -10%, #1b3a6a 0%, var(--bg) 40%, var(--bg-deep) 100%);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Noto Sans',
+          'Inter', system-ui, sans-serif;
+        font-size: 17px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        color: #b8d4ff;
+      }
+
+      .wrap {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      nav {
+        padding: 28px 0;
+      }
+
+      .brand img {
+        height: 28px;
+        width: auto;
+        filter: brightness(0) invert(1);
+        opacity: 0.95;
+      }
+
+      main {
+        padding: 24px 0 64px;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        margin-bottom: 18px;
+      }
+
+      h1 {
+        font-size: clamp(32px, 5vw, 46px);
+        line-height: 1.1;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin: 0 0 16px;
+      }
+
+      .summary {
+        color: var(--text-muted);
+        font-size: 18px;
+        margin: 0 0 28px;
+      }
+
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 13px 22px;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 600;
+        border: 1px solid transparent;
+      }
+
+      .btn-primary {
+        background: var(--text);
+        color: var(--bg);
+      }
+
+      .btn-primary:hover {
+        background: #fff;
+        color: var(--bg);
+      }
+
+      .btn-secondary {
+        background: transparent;
+        color: var(--text);
+        border-color: var(--border-strong);
+      }
+
+      .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+      }
+
+      .card {
+        padding: 26px 28px;
+        border-radius: 16px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        margin-bottom: 18px;
+      }
+
+      .card h2 {
+        margin: 0 0 12px;
+        font-size: 18px;
+        font-weight: 700;
+      }
+
+      .card ul {
+        margin: 0;
+        padding-inline-start: 20px;
+        color: var(--text-muted);
+        font-size: 15px;
+      }
+
+      .card li + li {
+        margin-top: 8px;
+      }
+
+      .brew-box {
+        display: block;
+        margin-top: 10px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: rgba(8, 24, 47, 0.65);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 14px;
+        overflow-x: auto;
+      }
+
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 28px 0 44px;
+        color: var(--text-faint);
+        font-size: 14px;
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="wrap">
+      <nav>
+        <a class="brand" href="/">
+          <img src="/airothy-wordmark.png" alt="Airothy" />
+        </a>
+      </nav>
+
+      <main>
+        <span class="badge">{event.badge}</span>
+        <h1>{event.title}</h1>
+        <p class="summary">{event.summary}</p>
+
+        <div class="cta-row">
+          <a class="btn btn-primary" href={appStoreHref}>Get Airothy on the App Store</a>
+          <a class="btn btn-secondary" href={macDownloadHref}>Download for Mac</a>
+        </div>
+
+        <section class="card">
+          <h2>What this highlights</h2>
+          <ul>
+            {event.highlights.map((item) => <li>{item}</li>)}
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>Install the Mac companion</h2>
+          <p class="summary" style="font-size: 15px; margin: 0;">
+            Install Airothy for Mac with Homebrew or download the notarized app directly:
+          </p>
+          <code class="brew-box">{brewCommand}</code>
+        </section>
+      </main>
+
+      <footer>
+        <span>© {year} Airothy</span>
+        <a href="/">Visit airothy.com</a>
+      </footer>
+    </div>
+  </body>
+</html>

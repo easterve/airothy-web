@@ -1,0 +1,17 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "5A9732JZU6.com.easterve.AirothyClient"
+        ],
+        "components": [
+          {
+            "/": "/event/*",
+            "comment": "Matches Airothy App Store In-App Event deep links"
+          }
+        ]
+      }
+    ]
+  }
+}
